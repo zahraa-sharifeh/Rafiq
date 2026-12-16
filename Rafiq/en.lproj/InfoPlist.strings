@@ -1,0 +1,6 @@
+"NSMicrophoneUsageDescription" = "Rafiq uses the microphone so you can speak instead of typing.";
+"NSSpeechRecognitionUsageDescription" = "Rafiq turns your speech into text. Apple may process the audio to recognize the words.";
+"NSCalendarsUsageDescription" = "Rafiq reads your calendar when you ask, and changes it only after you confirm.";
+"NSRemindersUsageDescription" = "Rafiq reads your reminders when you ask, and changes them only after you confirm.";
+"NSContactsUsageDescription" = "Rafiq searches your contacts when you ask. Matching names and numbers are sent to Google to answer you.";
+"NSLocationWhenInUseUsageDescription" = "Rafiq uses your location only while you are asking where you are.";

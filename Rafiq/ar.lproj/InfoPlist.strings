@@ -1,0 +1,6 @@
+"NSMicrophoneUsageDescription" = "يستخدم رفيق الميكروفون حتى تتكلم بدل الكتابة.";
+"NSSpeechRecognitionUsageDescription" = "يحوّل رفيق كلامك إلى نص. قد تعالج Apple الصوت للتعرّف على الكلمات.";
+"NSCalendarsUsageDescription" = "يقرأ رفيق تقويمك عندما تطلب ذلك، ولا يغيّره إلا بعد موافقتك.";
+"NSRemindersUsageDescription" = "يقرأ رفيق تذكيراتك عندما تطلب ذلك، ولا يغيّرها إلا بعد موافقتك.";
+"NSContactsUsageDescription" = "يبحث رفيق في جهات الاتصال عندما تطلب ذلك. تُرسل الأسماء والأرقام المطابقة إلى Google للإجابة.";
+"NSLocationWhenInUseUsageDescription" = "يستخدم رفيق موقعك فقط بينما تسأل أين أنت.";

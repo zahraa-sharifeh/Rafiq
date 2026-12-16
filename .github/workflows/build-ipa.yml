@@ -1,0 +1,86 @@
+# Builds an unsigned Rafiq.ipa on a free GitHub macOS runner.
+# Sideloadly signs it with a free Apple ID. This file must never contain
+# keys, passwords, or a signing certificate.
+name: Build unsigned iPhone app
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Show the Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Build the unsigned app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project Rafiq.xcodeproj \
+            -scheme Rafiq \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Pack the .ipa
+        run: |
+          set -eu
+          APP=""
+          for candidate in build/Build/Products/Release-iphoneos/*.app; do
+            if [ -d "${candidate}" ]; then
+              APP="${candidate}"
+              break
+            fi
+          done
+          if [ -z "${APP}" ]; then
+            echo "The build did not produce Rafiq.app"
+            find build -name '*.app' -maxdepth 6 || true
+            exit 1
+          fi
+          echo "App path: ${APP}"
+          plutil -p "${APP}/Info.plist"
+          file "${APP}/Rafiq"
+          STAGE="${RUNNER_TEMP}/ipa-stage"
+          rm -rf "${STAGE}"
+          mkdir -p "${STAGE}/Payload"
+          cp -R "${APP}" "${STAGE}/Payload/Rafiq.app"
+          (
+            cd "${STAGE}"
+            zip -ry "${GITHUB_WORKSPACE}/Rafiq-unsigned.ipa" Payload
+          )
+          unzip -l "${GITHUB_WORKSPACE}/Rafiq-unsigned.ipa"
+
+      - name: Upload the .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rafiq-unsigned-ipa
+          path: Rafiq-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
